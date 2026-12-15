@@ -587,19 +587,34 @@ function intercalarFotos() {
 // 0.55 (ancho/alto); solo se achica si de verdad no entra en el hueco.
 const PLANTA_LARGO_BASE = 440;  // px
 const PLANTA_LARGO_MAX = 520;   // px: largo máximo de una rama
-const PLANTA_LARGO_MIN = 60;    // px: si no entra al menos así, el hueco queda vacío
 const PLANTA_MARGEN_BORDE = 24; // px de aire con el borde de la página
-// Plantas que van un poco más grandes que el resto (pedido explícito).
-// El número multiplica su tamaño parejo.
+// Plantas que van más grandes o más chicas que el resto (pedido
+// explícito). El número multiplica su tamaño parejo.
 const PLANTA_ESCALA = {
-  'assets/imagenes/plantas/flores-blancas.png': 2.2,
+  'assets/imagenes/plantas/flores-blancas.png': 1.25,
   'assets/imagenes/plantas/abedul-amento.png': 1.2,
+  'assets/imagenes/plantas/peritas.png': 0.7,
 };
-// Plantas que pueden montarse MÁS sobre las fotos que el resto (pedido
-// explícito, para poder ir más grandes). Las demás: PLANTA_SOBRE_FOTO.
-const PLANTA_SOBRE_FOTO_PROPIA = {
-  'assets/imagenes/plantas/flores-blancas.png': 0.25,
+// Plantas que van SOLO en los huecos donde caben enteras, con su tamaño
+// completo, montándose sobre las fotos como mucho lo que dice el número
+// (pedido explícito: la rama de flores blancas casi nada). Nunca se
+// achican: si en un hueco no caben, ahí va otra planta.
+const PLANTAS_SOLO_SI_CABEN = {
+  'assets/imagenes/plantas/flores-blancas.png': 0.03,
 };
+// De vez en cuando dos plantas juntas en un mismo hueco (pedido
+// explícito): probabilidad, qué parte del hueco usa la primera y px de
+// separación entre las dos.
+// PLANTA_PAREJA_CRUCE: cuánto se monta la segunda sobre la primera
+// (parte del ancho de la primera, pedido explícito: que se superpongan).
+const PLANTA_PAREJA = 0.33;
+// combinaciones que no van en una misma pareja (pedido explícito)
+const PLANTAS_NO_JUNTAS = [
+  ['assets/imagenes/plantas/ruda.png', 'assets/imagenes/plantas/zarzamora.png'],
+];
+const PLANTA_PAREJA_PARTE = 0.62;
+const PLANTA_ENTRE_PAREJA = 8;
+const PLANTA_PAREJA_CRUCE = 0.3;
 const PLANTA_HOLGURA = 0.98;    // qué parte del hueco ocupa (un pelito de aire)
 const PLANTA_SOBRE_FOTO = 0.1;  // cuánto puede montarse sobre una foto (10% de su alto/ancho)
 const PLANTA_SEPARACION = 12;   // px de aire con el poema
@@ -610,15 +625,29 @@ function intercalarPlantas() {
   const filas = Array.from(poemCard.querySelectorAll(':scope > .poem-con-foto'));
   if (plantas.length === 0 || filas.length < 2) return;
 
-  // una planta por hueco: vueltas barajadas, sin dos iguales seguidas
-  const rutas = [];
-  while (rutas.length < filas.length - 1) {
-    const vuelta = barajar(plantas.slice());
-    if (vuelta.length > 1 && vuelta[0] === rutas[rutas.length - 1]) {
-      [vuelta[0], vuelta[1]] = [vuelta[1], vuelta[0]];
+  // las plantas salen de una bolsa barajada que se rellena al vaciarse:
+  // todas se usan parejo y nunca sale la misma dos veces seguidas
+  let bolsa = [];
+  let ultima = null;
+  // evitar: plantas que no pueden salir ahora (ver PLANTAS_NO_JUNTAS)
+  const siguiente = (evitar = []) => {
+    const sirve = r => r !== ultima && !evitar.includes(r);
+    if (bolsa.length === 0) bolsa = barajar(plantas.slice());
+    let k = bolsa.findIndex(sirve);
+    if (k < 0) {
+      // en lo que queda de la bolsa no hay ninguna que sirva: se saca
+      // una de una vuelta nueva, sin vaciar la bolsa actual
+      const otra = barajar(plantas.slice()).find(sirve);
+      if (otra) return (ultima = otra);
+      k = 0;
     }
-    rutas.push(...vuelta);
-  }
+    ultima = bolsa.splice(k, 1)[0];
+    return ultima;
+  };
+  // las que no pueden ir en la misma pareja que la planta dada
+  const noJuntas = (ruta) => PLANTAS_NO_JUNTAS
+    .filter(par => par.includes(ruta))
+    .map(par => par[0] === ruta ? par[1] : par[0]);
 
   plantasEnHuecos = [];
   for (let i = 1; i < filas.length; i++) {
@@ -672,28 +701,64 @@ function intercalarPlantas() {
       return h;
     };
 
-    const fig = document.createElement('figure');
-    fig.className = 'poem-planta poem-planta-hueco';
-    // inclinación propia de cada planta (se suma a la de acostada)
-    fig._giro = Math.random() * 16 - 8;
-    fig._lado = Math.random() < 0.5 ? 1 : -1;
-    fig._acostar = Math.random() < 0.6;
-    fig._ruta = rutas[i - 1];
-    fig.dataset.lado = esIzq ? 'izq' : 'der';
-    const img = document.createElement('img');
-    img.alt = '';
-    img.addEventListener('load', () => colocarPlanta({ fig, img, hueco }));
-    img.src = rutas[i - 1];
-    fig.appendChild(img);
-    poemCard.appendChild(fig);
-    plantasEnHuecos.push({ fig, img, hueco });
+    // de vez en cuando (PLANTA_PAREJA), dos plantas una al lado de la
+    // otra en el mismo hueco
+    const pareja = plantas.length > 1 && Math.random() < PLANTA_PAREJA;
+    const crear = (par, evitar = []) => {
+      const fig = document.createElement('figure');
+      fig.className = 'poem-planta poem-planta-hueco';
+      // inclinación propia de cada planta (se suma a la de acostada)
+      fig._giro = Math.random() * 16 - 8;
+      fig._lado = Math.random() < 0.5 ? 1 : -1;
+      fig._acostar = Math.random() < 0.6;
+      fig._ruta = siguiente(evitar);
+      const img = document.createElement('img');
+      img.alt = '';
+      const entrada = { fig, img, hueco, par };
+      img.addEventListener('load', () => colocarPlanta(entrada));
+      img.src = fig._ruta;
+      fig.appendChild(img);
+      poemCard.appendChild(fig);
+      plantasEnHuecos.push(entrada);
+      return entrada;
+    };
+    if (pareja) {
+      const a = crear('a');
+      const b = crear('b', noJuntas(a.fig._ruta));
+      a.otra = b;
+      b.otra = a;
+      // al superponerse, a veces queda encima una y a veces la otra
+      (Math.random() < 0.5 ? a : b).fig.style.zIndex = '4';
+      // y una de las dos va en diagonal (35 a 55°), así se cruzan
+      (Math.random() < 0.5 ? a : b).fig._diagonal =
+        (Math.random() < 0.5 ? 1 : -1) * (35 + Math.random() * 20);
+    } else {
+      crear(null);
+    }
   }
 }
 
 // Mide el hueco y le da a la planta el tamaño y la posición justos.
-function colocarPlanta({ fig, img, hueco }) {
+// En una pareja, la primera ('a') usa la parte del hueco que da al medio
+// (PLANTA_PAREJA_PARTE) y la segunda ('b') el resto, pegada a la
+// primera: por eso la 'b' se coloca recién cuando la 'a' ya está puesta.
+function colocarPlanta(entrada) {
+  const { fig, img, hueco, par, otra } = entrada;
   if (!img.naturalWidth || !img.naturalHeight) return;
-  const h = hueco(PLANTA_SOBRE_FOTO_PROPIA[fig._ruta] || PLANTA_SOBRE_FOTO);
+  if (par === 'b' && otra && otra.fig._borde == null) return; // espera a la 'a'
+  const soloSiCabe = PLANTAS_SOLO_SI_CABEN[fig._ruta];
+  const h = hueco(soloSiCabe != null ? soloSiCabe : PLANTA_SOBRE_FOTO);
+  if (par && !h.medio) h.medio = 'izq'; // celular: de izquierda a derecha
+  if (par === 'a') {
+    const parte = (h.right - h.left) * PLANTA_PAREJA_PARTE;
+    if (h.medio === 'der') h.left = h.right - parte;
+    else h.right = h.left + parte;
+  } else if (par === 'b') {
+    // se monta sobre la primera: arranca un poco ANTES de su borde
+    const cruce = (otra.fig._ancho || 0) * PLANTA_PAREJA_CRUCE;
+    if (h.medio === 'der') h.right = otra.fig._borde + cruce;
+    else h.left = otra.fig._borde - cruce;
+  }
   const card = poemCard.getBoundingClientRect();
   const anchoH = (h.right - h.left) * PLANTA_HOLGURA;
   const altoH = (h.bottom - h.top) * PLANTA_HOLGURA;
@@ -702,47 +767,88 @@ function colocarPlanta({ fig, img, hueco }) {
   const escala = PLANTA_ESCALA[fig._ruta] || 1;
   const objetivo = Math.min(PLANTA_LARGO_MAX, PLANTA_LARGO_BASE * Math.sqrt(0.55 / prop)) * escala;
 
-  // largo de la rama (alto de la imagen) que entra en el hueco ya
-  // girada: se mide la caja que ocupa la imagen rotada, no la imagen
-  // derecha, así no se pasa del hueco por la inclinación.
-  const largoQueEntra = (grados) => {
+  // El TAMAÑO no depende del hueco (pedido explícito: no achicar las
+  // plantas): siempre es el parejo (objetivo). El hueco solo decide la
+  // posición y si va parada o acostada: la que mejor entre.
+  const cuantoEntra = (grados) => {
     const r = grados * Math.PI / 180;
     const c = Math.abs(Math.cos(r)), si = Math.abs(Math.sin(r));
-    return Math.min(objetivo,
-      anchoH / (prop * c + si),
-      altoH / (prop * si + c));
+    return Math.min(anchoH / (prop * c + si), altoH / (prop * si + c));
   };
   const rotParada = fig._giro;
   const rotAcostada = fig._lado * 90 + fig._giro;
-  const parada = largoQueEntra(rotParada);
-  const acostada = largoQueEntra(rotAcostada);
-  // la que deje la planta más grande; si en las dos entra entera, la
-  // posición elegida al azar para esta planta
+  const parada = Math.min(objetivo, cuantoEntra(rotParada));
+  const acostada = Math.min(objetivo, cuantoEntra(rotAcostada));
+  // la que mejor entre; si en las dos entra entera, la elegida al azar
   const acostar = Math.abs(acostada - parada) < 1 ? fig._acostar : acostada > parada;
-  const largo = acostar ? acostada : parada;
-  if (!(largo >= PLANTA_LARGO_MIN)) {
-    fig.style.display = 'none';
-    return;
+  // en una pareja, una va en diagonal (fig._diagonal, en grados)
+  const diagonal = fig._diagonal;
+  const largo = objetivo;
+  // si es de las que van solo donde caben y acá no cabe entera, se cambia
+  // por otra planta de la estación (se vuelve a colocar al cargar)
+  if (soloSiCabe != null) {
+    const cabe = diagonal ? cuantoEntra(diagonal) : Math.max(parada, acostada);
+    if (cabe < objetivo - 1) {
+      cambiarPlanta(entrada);
+      return;
+    }
   }
   fig.style.display = '';
-  const rot = acostar ? rotAcostada : rotParada;
+  const rot = diagonal || (acostar ? rotAcostada : rotParada);
   fig.style.setProperty('--rot', rot.toFixed(1) + 'deg');
   img.style.height = largo.toFixed(0) + 'px';
   // Horizontal: pegada al borde del hueco que da al MEDIO de la página
   // (el lado de la foto de su fila), no centrada en el hueco -que la
   // corría hacia la orilla-. h.medio lo marca hueco(): 'izq' o 'der'.
   // En celular (sin h.medio) va centrada.
+  const r = rot * Math.PI / 180;
+  const anchoCaja = largo * (prop * Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)));
   let cx = (h.left + h.right) / 2;
   if (h.medio) {
-    const r = rot * Math.PI / 180;
-    const anchoCaja = largo * (prop * Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)));
     const margen = (h.right - h.left) * (1 - PLANTA_HOLGURA) / 2;
     cx = h.medio === 'der'
       ? h.right - margen - anchoCaja / 2
       : h.left + margen + anchoCaja / 2;
   }
+  // que no se salga por el borde de la página
+  const minX = card.left + PLANTA_MARGEN_BORDE + anchoCaja / 2;
+  const maxX = card.right - PLANTA_MARGEN_BORDE - anchoCaja / 2;
+  if (minX <= maxX) cx = Math.min(maxX, Math.max(minX, cx));
   fig.style.left = (cx - card.left).toFixed(0) + 'px';
-  fig.style.top = ((h.top + h.bottom) / 2 - card.top).toFixed(0) + 'px';
+  // Vertical: centrada en el hueco; si es más alta que el hueco, apoyada
+  // en su borde de abajo, así lo que sobra se monta sobre la foto de
+  // arriba y nunca sobre el poema.
+  const altoCaja = largo * (prop * Math.abs(Math.sin(r)) + Math.abs(Math.cos(r)));
+  const cy = altoCaja > (h.bottom - h.top)
+    ? h.bottom - altoCaja / 2
+    : (h.top + h.bottom) / 2;
+  fig.style.top = (cy - card.top).toFixed(0) + 'px';
+  // borde de la planta hacia la orilla: ahí se apoya su compañera
+  fig._borde = h.medio === 'der' ? cx - anchoCaja / 2 : cx + anchoCaja / 2;
+  fig._ancho = anchoCaja;
+  if (par === 'a' && otra) colocarPlanta(otra);
+}
+
+// Cambia la planta de una entrada por otra de la estación que no sea de
+// las que van solo donde caben, ni la de su pareja, ni una que no pueda
+// ir con su pareja (PLANTAS_NO_JUNTAS).
+function cambiarPlanta(entrada) {
+  const { fig, img, otra } = entrada;
+  const plantas = (SEASON_CFG && SEASON_CFG.plantas) || [];
+  const deLaOtra = otra ? otra.fig._ruta : null;
+  const prohibidas = deLaOtra ? PLANTAS_NO_JUNTAS
+    .filter(par => par.includes(deLaOtra))
+    .map(par => par[0] === deLaOtra ? par[1] : par[0]) : [];
+  const opciones = plantas.filter(r => !(r in PLANTAS_SOLO_SI_CABEN)
+    && r !== deLaOtra && !prohibidas.includes(r));
+  if (opciones.length === 0) {
+    fig.style.display = 'none';
+    return;
+  }
+  const nueva = opciones[Math.floor(Math.random() * opciones.length)];
+  fig._ruta = nueva;
+  fig._borde = null;
+  img.src = nueva; // al cargar, colocarPlanta la vuelve a ubicar
 }
 
 function recolocarPlantas() {
