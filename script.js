@@ -96,6 +96,8 @@ const ESTACIONES = {
       'assets/imagenes/fotos/primavera/primavera-04.jpg',
       'assets/imagenes/fotos/primavera/primavera-05.jpg',
       'assets/imagenes/fotos/primavera/primavera-06.jpg',
+      'assets/imagenes/fotos/primavera/primavera-07.jpg',
+      'assets/imagenes/fotos/primavera/primavera-08.jpg',
     ],
     plantas: [...PLANTAS_PRIMAVERA, PLANTA_RUDA],
   },
