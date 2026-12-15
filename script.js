@@ -12,10 +12,41 @@ const prefersReducedMotion = !!(window.matchMedia &&
 // donde se elige la estación.
 //
 // Los poemas de la estación salen de assets/poemas/<estacion>.yaml.
-// Verano todavía no tiene assets, así que su botón no hace nada. Si
-// sumás o sacás fotos de assets/imagenes, actualizá la lista
+// Verano todavía no tiene poemas ni fotos: su página muestra solo el
+// fondo. Las fotos van en assets/imagenes/fotos/<estacion>/ y las
+// plantas en assets/imagenes/plantas/ (sus escaneos originales en
+// plantas/escaneos/). Si sumás o sacás alguna, actualizá la lista
 // correspondiente acá.
 // ---------------------------------------------------------------------
+// Plantas prensadas (fondo ya quitado, PNG con transparencia). Van
+// aparte de "fotos", no se mezclan con esas -ni intercalarFotos ni el
+// pase de la pestaña "Estaciones" las tocan-. Burdeo, zarzamora,
+// ciruela, ruda, roble y abedul son las de la web-para-ti (copiadas de
+// recursos/fotos/sin-fondo de ese repo); burdeo-reves, abedul-amento,
+// peritas y flores-blancas, recortes de escaneos propios.
+// PLANTAS_OTONO_INVIERNO: la zarzamora y la rama burdeo (solo hojas
+// moradas), por delante y por el revés; solo en otoño e invierno.
+const PLANTAS_OTONO_INVIERNO = [
+  'assets/imagenes/plantas/zarzamora.png',
+  'assets/imagenes/plantas/burdeo.png',
+  'assets/imagenes/plantas/burdeo-reves.png',
+];
+// ruda con flores amarillas: solo en otoño y primavera.
+const PLANTA_RUDA = 'assets/imagenes/plantas/ruda.png';
+// rama con ciruela: solo en otoño.
+const PLANTA_CIRUELA = 'assets/imagenes/plantas/ciruela.png';
+// PLANTAS_PRIMAVERA: solo en primavera (las de abedul, la de roble, las
+// peritas y la rama de flores blancas son de primavera). Las tres
+// últimas salen de escaneos del 14 de noviembre, recortados aparte (no
+// vienen de web-para-ti).
+const PLANTAS_PRIMAVERA = [
+  'assets/imagenes/plantas/roble.png',
+  'assets/imagenes/plantas/abedul.png',
+  'assets/imagenes/plantas/abedul-amento.png',
+  'assets/imagenes/plantas/peritas.png',
+  'assets/imagenes/plantas/flores-blancas.png',
+];
+
 const ESTACIONES = {
   otono: {
     // nombre y año para el rótulo del pase de fotos de la pestaña
@@ -23,24 +54,17 @@ const ESTACIONES = {
     nombre: 'Otoño',
     anio: 2026,
     fotos: [
-      'assets/imagenes/otono-01.jpg',
-      'assets/imagenes/otono-02.jpg',
-      'assets/imagenes/otono-03.jpg',
-      'assets/imagenes/otono-04.jpg',
-      'assets/imagenes/otono-05.jpg',
-      'assets/imagenes/otono-06.jpg',
-      'assets/imagenes/otono-07.jpeg',
-      'assets/imagenes/otono-08.jpeg',
-      'assets/imagenes/otono-09.jpeg',
+      'assets/imagenes/fotos/otono/otono-01.jpg',
+      'assets/imagenes/fotos/otono/otono-02.jpg',
+      'assets/imagenes/fotos/otono/otono-03.jpg',
+      'assets/imagenes/fotos/otono/otono-04.jpg',
+      'assets/imagenes/fotos/otono/otono-05.jpg',
+      'assets/imagenes/fotos/otono/otono-06.jpg',
+      'assets/imagenes/fotos/otono/otono-07.jpg',
+      'assets/imagenes/fotos/otono/otono-08.jpg',
+      'assets/imagenes/fotos/otono/otono-09.jpg',
     ],
-    // Plantas prensadas (fondo ya quitado, PNG con transparencia): van
-    // aparte de "fotos", no se mezclan con esas -ni intercalarFotos ni
-    // el pase de la pestaña "Estaciones" las tocan todavía-.
-    plantas: [
-      'assets/imagenes/planta-otono-01.png',
-      'assets/imagenes/planta-otono-02.png',
-      'assets/imagenes/planta-otono-03.png',
-    ],
+    plantas: [...PLANTAS_OTONO_INVIERNO, PLANTA_RUDA, PLANTA_CIRUELA],
   },
   invierno: {
     // nombre y año para el rótulo del pase de fotos de la pestaña
@@ -48,26 +72,44 @@ const ESTACIONES = {
     nombre: 'Invierno',
     anio: 2026,
     fotos: [
-      'assets/imagenes/invierno-01.jpg',
-      'assets/imagenes/invierno-02.jpg',
-      'assets/imagenes/invierno-03.jpg',
-      'assets/imagenes/invierno-04.jpg',
-      'assets/imagenes/invierno-05.jpg',
-      'assets/imagenes/invierno-06.jpg',
-      'assets/imagenes/invierno-07.jpg',
-      'assets/imagenes/invierno-08.jpg',
-      'assets/imagenes/invierno-09.jpg',
-      'assets/imagenes/invierno-10.jpg',
-      'assets/imagenes/invierno-11.jpg',
+      'assets/imagenes/fotos/invierno/invierno-01.jpg',
+      'assets/imagenes/fotos/invierno/invierno-02.jpg',
+      'assets/imagenes/fotos/invierno/invierno-03.jpg',
+      'assets/imagenes/fotos/invierno/invierno-04.jpg',
+      'assets/imagenes/fotos/invierno/invierno-05.jpg',
+      'assets/imagenes/fotos/invierno/invierno-06.jpg',
+      'assets/imagenes/fotos/invierno/invierno-07.jpg',
+      'assets/imagenes/fotos/invierno/invierno-08.jpg',
+      'assets/imagenes/fotos/invierno/invierno-09.jpg',
+      'assets/imagenes/fotos/invierno/invierno-10.jpg',
+      'assets/imagenes/fotos/invierno/invierno-11.jpg',
     ],
+    plantas: PLANTAS_OTONO_INVIERNO,
   },
   primavera: {
     // nombre y año para el rótulo del pase de fotos de la pestaña
     // "Estaciones" (ver "FOTOS DE LA PESTAÑA ESTACIONES").
     nombre: 'Primavera',
     anio: 2026,
-    // todavía no hay fotos propias de primavera en assets/imagenes.
+    fotos: [
+      'assets/imagenes/fotos/primavera/primavera-01.jpg',
+      'assets/imagenes/fotos/primavera/primavera-02.jpg',
+      'assets/imagenes/fotos/primavera/primavera-03.jpg',
+      'assets/imagenes/fotos/primavera/primavera-04.jpg',
+      'assets/imagenes/fotos/primavera/primavera-05.jpg',
+      'assets/imagenes/fotos/primavera/primavera-06.jpg',
+    ],
+    plantas: [...PLANTAS_PRIMAVERA, PLANTA_RUDA],
+  },
+  verano: {
+    // nombre y año para el rótulo del pase de fotos de la pestaña
+    // "Estaciones" (ver "FOTOS DE LA PESTAÑA ESTACIONES").
+    nombre: 'Verano',
+    anio: 2026,
+    // todavía no hay poemas (assets/poemas/verano.yaml está vacío), ni
+    // fotos ni plantas: por ahora la página muestra solo su fondo de tela.
     fotos: [],
+    plantas: [],
   },
 };
 // Estación pedida por la URL (?estacion=otono). Si no es una de las que
@@ -464,33 +506,34 @@ function renderPoemList(poems) {
   revealOnScroll();
 }
 
-// Reparte las fotos de la estación actual (ESTACIONES.<estacion>.fotos)
-// entremedio de los poemas ya puestos en poemCard: cada foto elegida se
-// empareja con un poema (uno cada tantos, repartidos a lo largo de toda
-// la lista, no amontonados en un extremo) y los dos quedan uno al lado
-// del otro en la misma fila -ver .poem-con-foto en style.css-, no la
-// foto sola con el poema arriba/abajo. Si hay más fotos que poemas, se
-// usan solo las que entran (nunca se repite ninguna); si hay menos (o
-// ninguna, como primavera por ahora), quedan poemas sin foto al lado.
+// Empareja CADA poema con una foto de la estación actual (ESTACIONES.
+// <estacion>.fotos): los dos quedan uno al lado del otro en la misma
+// fila -ver .poem-con-foto en style.css-, alternando el lado: poema a la
+// izquierda y foto a la derecha, después foto a la izquierda y poema a
+// la derecha, y así (el lado lo marca .poem-izq/.poem-der, que ya
+// alterna poema por medio). Si hay menos fotos que poemas, las fotos se
+// vuelven a usar en otra vuelta, barajadas de nuevo y sin que la misma
+// foto quede en dos poemas seguidos. Si hay más fotos que poemas, se
+// usan solo las que entran.
 function intercalarFotos() {
   const fotos = (SEASON_CFG && SEASON_CFG.fotos) || [];
   if (fotos.length === 0) return;
   const poems = Array.from(poemCard.querySelectorAll('.poem'));
   if (poems.length === 0) return;
 
-  const cantidad = Math.min(fotos.length, poems.length);
-  const elegidas = barajar(fotos.slice()).slice(0, cantidad);
+  // una foto por poema: vueltas barajadas de la lista completa
+  const elegidas = [];
+  while (elegidas.length < poems.length) {
+    const vuelta = barajar(fotos.slice());
+    // que la primera de la vuelta no sea igual a la última de la anterior
+    if (vuelta.length > 1 && vuelta[0] === elegidas[elegidas.length - 1]) {
+      [vuelta[0], vuelta[1]] = [vuelta[1], vuelta[0]];
+    }
+    elegidas.push(...vuelta);
+  }
 
-  // Reparto parejo: la foto i se empareja con el poema en la posición
-  // redondeada de (i+0.5) * poems.length / cantidad.
-  const usados = new Set();
-  elegidas.forEach((ruta, i) => {
-    let idx = Math.round((i + 0.5) * poems.length / cantidad);
-    idx = Math.max(0, Math.min(poems.length - 1, idx));
-    while (usados.has(idx) && idx < poems.length - 1) idx++;
-    usados.add(idx);
-
-    const poem = poems[idx];
+  poems.forEach((poem, idx) => {
+    const ruta = elegidas[idx];
     // el lado de la foto es el CONTRARIO al del poema -el poema se
     // queda en su margen de siempre (ver poem-izq/poem-der) y la foto
     // ocupa el otro costado de la fila, en vez de competir por el mismo
@@ -520,94 +563,198 @@ function intercalarFotos() {
   });
 }
 
-// Reparte las "plantas" de la estación actual (ESTACIONES.<estacion>.
-// plantas: recortes con transparencia, fondo ya quitado -ver script de
-// procesamiento, no en este repo-) en tres tipos de hueco:
-//   - ENCIMA de una foto ya puesta por intercalarFotos, asomando por
-//     arriba/abajo o izq/der de su borde. NO en todas las fotos -ver
-//     el .filter() más abajo-: la prioridad son los espacios vacíos,
-//     así que esto es secundario/ocasional.
-//   - AL COSTADO VACÍO de un poema que quedó SIN foto al lado (no
-//     siempre alcanzan las fotos para todos los poemas) -el costado
-//     contrario a su margen, donde no hay nada más-.
-//   - AL COSTADO VACÍO de cada FILA (poema solo, o poema+foto): cada
-//     fila lleva el mismo margen de orilla que un poema suelto (ver
-//     .poem-izq/.poem-der y .poem-con-foto-izq/-der en style.css), así
-//     que en pantallas anchas el lado contrario a ese margen queda
-//     vacío de punta a punta -mucho más ancho que el hueco de "poema
-//     sin foto" de arriba, que es solo al lado del texto-.
-// En los tres casos la planta es hija del objetivo (position: absolute,
-// ver .poem-foto/.poem/.poem-con-foto position:relative y .poem-planta
-// en style.css): así NO cuenta como un elemento más en la fila -no suma
-// su propio "gap" ni corre nada- y la separación entre poemas/fotos
-// queda exactamente igual que sin ninguna planta. Rotación al azar por
-// planta (--rot) para que no se vean todas "derechas".
+// Plantas en los huecos (pedido explícito): cada poema tiene su foto al
+// lado y las filas alternan el lado (ver intercalarFotos), así que ENCIMA
+// de cada poema queda un hueco: abajo de la foto de la fila anterior
+// (que va en ese mismo lado) y al lado de la foto de su propia fila. Cada
+// uno de esos huecos lleva una planta, del tamaño justo: puede montarse
+// sobre las fotos de alrededor hasta un 10% de su alto/ancho, pero nunca
+// sobre el poema. Si el hueco es más ancho que alto, la planta va
+// acostada.
 //
-// Los espacios vacíos (poemas sin foto, costado de cada fila) llevan
-// planta SIEMPRE -son la prioridad-; encima de una foto es la excepción
-// (chance baja). Como hay menos fotos de planta que huecos, se repiten
-// -cada hueco elige una al azar de la lista, sin descartarla para los
-// demás-.
+// En celular (poema y foto uno arriba del otro) el hueco es el espacio
+// entre una fila y la siguiente.
+//
+// Las plantas se van usando en vueltas barajadas: si hay más huecos que
+// plantas se repiten, pero nunca la misma en dos huecos seguidos.
+//
+// Van como hijas de .poem-card (position: relative) en position:
+// absolute, así no corren nada. Se vuelven a medir al cambiar el tamaño
+// de la ventana y cuando terminan de cargar las letras.
+// Tamaño PAREJO: todas las ramas ocupan más o menos la misma superficie
+// (las anchas, como las peritas, un poco más cortas que las angostas,
+// como la ruda). PLANTA_LARGO_BASE es el largo de una rama de proporción
+// 0.55 (ancho/alto); solo se achica si de verdad no entra en el hueco.
+const PLANTA_LARGO_BASE = 440;  // px
+const PLANTA_LARGO_MAX = 520;   // px: largo máximo de una rama
+const PLANTA_LARGO_MIN = 60;    // px: si no entra al menos así, el hueco queda vacío
+const PLANTA_MARGEN_BORDE = 24; // px de aire con el borde de la página
+// Plantas que van un poco más grandes que el resto (pedido explícito).
+// El número multiplica su tamaño parejo.
+const PLANTA_ESCALA = {
+  'assets/imagenes/plantas/flores-blancas.png': 2.2,
+  'assets/imagenes/plantas/abedul-amento.png': 1.2,
+};
+// Plantas que pueden montarse MÁS sobre las fotos que el resto (pedido
+// explícito, para poder ir más grandes). Las demás: PLANTA_SOBRE_FOTO.
+const PLANTA_SOBRE_FOTO_PROPIA = {
+  'assets/imagenes/plantas/flores-blancas.png': 0.25,
+};
+const PLANTA_HOLGURA = 0.98;    // qué parte del hueco ocupa (un pelito de aire)
+const PLANTA_SOBRE_FOTO = 0.1;  // cuánto puede montarse sobre una foto (10% de su alto/ancho)
+const PLANTA_SEPARACION = 12;   // px de aire con el poema
+let plantasEnHuecos = [];       // { fig, img, hueco: () => rect }
+
 function intercalarPlantas() {
   const plantas = (SEASON_CFG && SEASON_CFG.plantas) || [];
-  if (plantas.length === 0) return;
+  const filas = Array.from(poemCard.querySelectorAll(':scope > .poem-con-foto'));
+  if (plantas.length === 0 || filas.length < 2) return;
 
-  const objetivos = [
-    // ENCIMA de una foto: NO en todas -la prioridad son los espacios
-    // vacíos de abajo (poema sin foto, costado de cada fila)-, así que
-    // cada foto tiene solo una chance baja de llevar una.
-    ...Array.from(poemCard.querySelectorAll('.poem-foto'))
-      .filter(() => Math.random() < 0.35)
-      .map(el => ({ el, tipo: 'foto' })),
-    ...Array.from(poemCard.querySelectorAll(':scope > .poem')).map(el => ({ el, tipo: 'poema' })),
-    ...Array.from(poemCard.querySelectorAll(':scope > .poem-con-foto')).map(el => ({ el, tipo: 'fila' })),
-  ];
-  if (objetivos.length === 0) return;
-
-  objetivos.forEach(({ el: objetivo, tipo }) => {
-    const ruta = plantas[Math.floor(Math.random() * plantas.length)];
-    const fig = document.createElement('figure');
-    // La mayoría apenas inclinada (-15 a 15°); 1 de cada 4 -pedido
-    // explícito- bien acostada, cerca de la horizontal (75 a 105°, a
-    // cualquiera de los dos lados), para que no se vean todas "paradas".
-    const rot = Math.random() < 0.25
-      ? (Math.random() < 0.5 ? 1 : -1) * (75 + Math.random() * 30)
-      : Math.random() * 30 - 15;
-    fig.style.setProperty('--rot', rot.toFixed(1) + 'deg');
-    // planta-otono-01 (la más clara) un poco más grande que las otras
-    // dos -pedido explícito-, ver .poem-planta-01 en style.css.
-    const esPlanta01 = /planta-otono-01\.png$/.test(ruta);
-
-    if (tipo === 'foto') {
-      const vertical = Math.random() < 0.5 ? 'arriba' : 'abajo';
-      // El lado horizontal NO es al azar: la fila que contiene esta foto
-      // puede tener su propia planta "afuera" (ver más abajo) del lado
-      // contrario a su margen. Si esta planta asomara hacia ESE mismo
-      // lado, las dos quedarían superpuestas/cruzadas ahí -se ve como
-      // una sola planta rara, como "acostada"-. Por eso siempre asoma
-      // hacia ADENTRO de la fila (el lado donde está el poema).
-      const fila = objetivo.closest('.poem-con-foto');
-      const horizontal = fila
-        ? (fila.classList.contains('poem-con-foto-izq') ? 'izq' : 'der')
-        : (Math.random() < 0.5 ? 'izq' : 'der');
-      fig.className = `poem-planta poem-planta-${vertical} poem-planta-${horizontal}`;
-    } else {
-      // poema sin foto, o fila entera: van al costado vacío, el
-      // contrario al margen propio (.poem-izq/-der para un poema
-      // suelto, .poem-con-foto-izq/-der para una fila).
-      const esIzq = objetivo.classList.contains('poem-izq') || objetivo.classList.contains('poem-con-foto-izq');
-      const lado = esIzq ? 'der' : 'izq';
-      fig.className = `poem-planta poem-planta-afuera-${lado}`;
+  // una planta por hueco: vueltas barajadas, sin dos iguales seguidas
+  const rutas = [];
+  while (rutas.length < filas.length - 1) {
+    const vuelta = barajar(plantas.slice());
+    if (vuelta.length > 1 && vuelta[0] === rutas[rutas.length - 1]) {
+      [vuelta[0], vuelta[1]] = [vuelta[1], vuelta[0]];
     }
-    if (esPlanta01) fig.classList.add('poem-planta-01');
+    rutas.push(...vuelta);
+  }
 
+  plantasEnHuecos = [];
+  for (let i = 1; i < filas.length; i++) {
+    const fila = filas[i];
+    const anterior = filas[i - 1];
+    const poema = fila.querySelector(':scope > .poem');
+    const esIzq = fila.classList.contains('poem-con-foto-izq');
+    // la foto de la fila anterior que queda justo arriba del poema: la
+    // del mismo lado (la fila anterior tiene el poema del lado contrario)
+    const fotoArriba = anterior.querySelector(':scope > .poem-foto');
+    if (!poema || !fotoArriba) continue;
+
+    // la foto de esta misma fila (al lado del poema)
+    const fotoLado = fila.querySelector(':scope > .poem-foto');
+
+    // El hueco puede meterse hasta un 10% en las fotos que lo rodean
+    // (PLANTA_SOBRE_FOTO, pedido explícito), nunca en el poema: con el
+    // poema deja PLANTA_SEPARACION de aire.
+    const hueco = (sobre = PLANTA_SOBRE_FOTO) => {
+      if (window.innerWidth <= 820) {
+        // celular: entre una fila y la siguiente, a todo el ancho
+        const a = anterior.getBoundingClientRect();
+        const f = fila.getBoundingClientRect();
+        const ultimo = anterior.lastElementChild;
+        const primero = fila.firstElementChild;
+        const arriba = ultimo && ultimo.classList.contains('poem-foto')
+          ? ultimo.getBoundingClientRect().height * sobre : -PLANTA_SEPARACION;
+        const abajo = primero && primero.classList.contains('poem-foto')
+          ? primero.getBoundingClientRect().height * sobre : -PLANTA_SEPARACION;
+        return { left: f.left, right: f.right, top: a.bottom - arriba, bottom: f.top + abajo };
+      }
+      const fa = fotoArriba.getBoundingClientRect();
+      const p = poema.getBoundingClientRect();
+      const c = poemCard.getBoundingClientRect();
+      // hacia afuera puede crecer hasta cerca del borde de la página (el
+      // margen libre a los costados de la fila), así no se achica de más
+      const h = {
+        left: esIzq ? c.left + PLANTA_MARGEN_BORDE : p.left,
+        right: esIzq ? p.right : c.right - PLANTA_MARGEN_BORDE,
+        top: fa.bottom - fa.height * sobre,
+        bottom: p.top - PLANTA_SEPARACION,
+      };
+      if (fotoLado) {
+        const fl = fotoLado.getBoundingClientRect();
+        // hacia la foto del lado: hasta el 10% de su ancho
+        if (esIzq) h.right = fl.left + fl.width * sobre;
+        else h.left = fl.right - fl.width * sobre;
+      }
+      // el medio de la página queda del lado de la foto de esta fila
+      h.medio = esIzq ? 'der' : 'izq';
+      return h;
+    };
+
+    const fig = document.createElement('figure');
+    fig.className = 'poem-planta poem-planta-hueco';
+    // inclinación propia de cada planta (se suma a la de acostada)
+    fig._giro = Math.random() * 16 - 8;
+    fig._lado = Math.random() < 0.5 ? 1 : -1;
+    fig._acostar = Math.random() < 0.6;
+    fig._ruta = rutas[i - 1];
+    fig.dataset.lado = esIzq ? 'izq' : 'der';
     const img = document.createElement('img');
-    img.src = ruta;
     img.alt = '';
-    img.loading = 'lazy';
+    img.addEventListener('load', () => colocarPlanta({ fig, img, hueco }));
+    img.src = rutas[i - 1];
     fig.appendChild(img);
-    objetivo.appendChild(fig);
-  });
+    poemCard.appendChild(fig);
+    plantasEnHuecos.push({ fig, img, hueco });
+  }
+}
+
+// Mide el hueco y le da a la planta el tamaño y la posición justos.
+function colocarPlanta({ fig, img, hueco }) {
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  const h = hueco(PLANTA_SOBRE_FOTO_PROPIA[fig._ruta] || PLANTA_SOBRE_FOTO);
+  const card = poemCard.getBoundingClientRect();
+  const anchoH = (h.right - h.left) * PLANTA_HOLGURA;
+  const altoH = (h.bottom - h.top) * PLANTA_HOLGURA;
+  const prop = img.naturalWidth / img.naturalHeight; // ancho / alto
+  // largo que le corresponde por su forma (misma superficie para todas)
+  const escala = PLANTA_ESCALA[fig._ruta] || 1;
+  const objetivo = Math.min(PLANTA_LARGO_MAX, PLANTA_LARGO_BASE * Math.sqrt(0.55 / prop)) * escala;
+
+  // largo de la rama (alto de la imagen) que entra en el hueco ya
+  // girada: se mide la caja que ocupa la imagen rotada, no la imagen
+  // derecha, así no se pasa del hueco por la inclinación.
+  const largoQueEntra = (grados) => {
+    const r = grados * Math.PI / 180;
+    const c = Math.abs(Math.cos(r)), si = Math.abs(Math.sin(r));
+    return Math.min(objetivo,
+      anchoH / (prop * c + si),
+      altoH / (prop * si + c));
+  };
+  const rotParada = fig._giro;
+  const rotAcostada = fig._lado * 90 + fig._giro;
+  const parada = largoQueEntra(rotParada);
+  const acostada = largoQueEntra(rotAcostada);
+  // la que deje la planta más grande; si en las dos entra entera, la
+  // posición elegida al azar para esta planta
+  const acostar = Math.abs(acostada - parada) < 1 ? fig._acostar : acostada > parada;
+  const largo = acostar ? acostada : parada;
+  if (!(largo >= PLANTA_LARGO_MIN)) {
+    fig.style.display = 'none';
+    return;
+  }
+  fig.style.display = '';
+  const rot = acostar ? rotAcostada : rotParada;
+  fig.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+  img.style.height = largo.toFixed(0) + 'px';
+  // Horizontal: pegada al borde del hueco que da al MEDIO de la página
+  // (el lado de la foto de su fila), no centrada en el hueco -que la
+  // corría hacia la orilla-. h.medio lo marca hueco(): 'izq' o 'der'.
+  // En celular (sin h.medio) va centrada.
+  let cx = (h.left + h.right) / 2;
+  if (h.medio) {
+    const r = rot * Math.PI / 180;
+    const anchoCaja = largo * (prop * Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)));
+    const margen = (h.right - h.left) * (1 - PLANTA_HOLGURA) / 2;
+    cx = h.medio === 'der'
+      ? h.right - margen - anchoCaja / 2
+      : h.left + margen + anchoCaja / 2;
+  }
+  fig.style.left = (cx - card.left).toFixed(0) + 'px';
+  fig.style.top = ((h.top + h.bottom) / 2 - card.top).toFixed(0) + 'px';
+}
+
+function recolocarPlantas() {
+  plantasEnHuecos.forEach(colocarPlanta);
+}
+let recolocarPend = null;
+window.addEventListener('resize', () => {
+  clearTimeout(recolocarPend);
+  recolocarPend = setTimeout(recolocarPlantas, 150);
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(recolocarPlantas);
 }
 
 // Muestra cada poema (título, fecha y versos) con un fundido cuando entra
@@ -619,7 +766,11 @@ function intercalarPlantas() {
 // el IntersectionObserver de más abajo, pensado para desktop-.
 function revealOnScroll() {
   const items = poemCard.querySelectorAll('.poem, .poem-foto, .poem-planta');
-  const revelarTodosJuntos = window.innerWidth <= 820;
+  // todos de una, en cualquier pantalla: sin fundido al bajar (pedido
+  // explícito, que se vean altiro). El observer de más abajo queda solo
+  // por si se vuelve a querer el efecto: cambiá true por
+  // window.innerWidth <= 820.
+  const revelarTodosJuntos = true;
   if (revelarTodosJuntos || !('IntersectionObserver' in window)) {
     items.forEach(el => {
       el.classList.add('visible');
@@ -677,7 +828,7 @@ function barajar(a) {
 //   - "Otoño" / "Invierno" / "Primavera" ponen ?estacion=... y recargan:
 //     se arman de cero los poemas de esa estación (desde ESTACIONES y
 //     assets/poemas/<estacion>.yaml).
-//   - "Verano" todavía no tiene assets: no hace nada.
+//   - "Verano" todavía no tiene poemas: muestra solo su fondo.
 //
 // Cada botón navega cambiando la URL; el estado vive en el parámetro, no
 // en memoria.
@@ -695,8 +846,8 @@ function barajar(a) {
   if (btnActual) btnActual.classList.add('is-active');
 
   // Navega a una vista: pone (o saca, para "Estaciones") ?estacion=... y
-  // recarga. Ignora las estaciones sin assets (primavera, verano) y la
-  // vista que ya se está mostrando.
+  // recarga. Ignora las estaciones que no están en ESTACIONES y la vista
+  // que ya se está mostrando.
   function irA(season) {
     if (season && (!ESTACIONES[season] || season === CURRENT_SEASON)) return;
     if (!season && !CURRENT_SEASON) return; // ya en "Estaciones"

@@ -10,8 +10,8 @@
 <meta http-equiv="Expires" content="0">
 <title>Poemas y estaciones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=236">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=293">
 <script>
   // La página tiene que abrir siempre desde arriba del todo. Si el
   // navegador restaura la posición de scroll de una visita anterior, los
@@ -22,11 +22,39 @@
 </script>
 </head>
 <body>
+<!-- Filtros SVG para las plantas de invierno, otoño y primavera. Invierno: mezcla un 8% de celeste
+     (#9cc4e8) sobre la planta, sin tocar su transparencia. Los usa
+     body[data-estacion="..."] .poem-planta img en style.css. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="tinte-invierno" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="
+      0.92 0    0    0 0.0489
+      0    0.92 0    0 0.0615
+      0    0    0.92 0 0.0728
+      0    0    0    1 0"/>
+  </filter>
+  <!-- otoño: 8% de burdeo (#8c2f45) sobre la planta -->
+  <filter id="tinte-otono" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="
+      0.92 0    0    0 0.0439
+      0    0.92 0    0 0.0147
+      0    0    0.92 0 0.0216
+      0    0    0    1 0"/>
+  </filter>
+  <!-- primavera: 8% de verde claro (#b5dc9c) sobre la planta -->
+  <filter id="tinte-primavera" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="
+      0.92 0    0    0 0.0568
+      0    0.92 0    0 0.069
+      0    0    0.92 0 0.0489
+      0    0    0    1 0"/>
+  </filter>
+</svg>
 <!-- Barra superior: 5 botones rectangulares, fija arriba, visible en
      todas las vistas. "Estaciones" es la pestaña de entrada (página en
-     blanco con fotos, #estacionesHome). Otoño, Invierno y Primavera
+     blanco con fotos, #estacionesHome). Las 4 estaciones
      ponen ?estacion=... en la URL y recargan con sus poemas. Verano
-     todavía no tiene assets, así que su botón no hace nada.
+     todavía no tiene poemas: muestra solo su fondo.
      La lógica está en script.js, bloque "BARRA DE ESTACIONES". -->
 <nav class="topbar" id="topbar">
   <button class="topbar-btn" type="button" data-accion="intro">Poemas y estaciones</button>
@@ -78,6 +106,6 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-<script src="script.js?v=236"></script>
+<script src="script.js?v=293"></script>
 </body>
 </html>
